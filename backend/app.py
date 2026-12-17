@@ -1,8 +1,5 @@
 from flask import Flask, request, jsonify
 app=Flask(__name__)
-@app.route('/')
-def home():
-    return "Welcome to Borrowbuddy Backend.."
 
 # Combined BorrowBuddy inventory
 items = [
