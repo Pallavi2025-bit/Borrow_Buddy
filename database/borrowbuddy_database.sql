@@ -235,6 +235,11 @@ ON c.category_id = i.category_id
 GROUP BY c.category_id, c.category_name
 ORDER BY c.category_id;
 
+ALTER TABLE Borrow_Requests
+ADD COLUMN borrow_date DATE,
+ADD COLUMN return_date DATE,
+ADD COLUMN actual_return_date DATE;
+
  DESCRIBE users;
  
 SELECT user_id, name, email, created_at
