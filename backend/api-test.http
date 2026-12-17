@@ -1,0 +1,81 @@
+
+### HOME API
+GET http://127.0.0.1:5000/
+
+### GET ALL ITEMS
+GET http://127.0.0.1:5000/items
+
+### GET SPORTS ITEMS
+GET http://127.0.0.1:5000/categories/101/items
+
+### GET ELECTRONICS ITEMS
+GET http://127.0.0.1:5000/categories/201/items
+
+### GET EGD INSTRUMENTS
+GET http://127.0.0.1:5000/categories/301/items
+
+### GET MEDICINE & FIRST AID
+GET http://127.0.0.1:5000/categories/401/items
+
+### GET SINGLE ITEM
+GET http://127.0.0.1:5000/categories/101/items/1
+
+
+### POST - ADD NEW SPORTS ITEM
+POST http://127.0.0.1:5000/items
+Content-Type: application/json
+
+{
+    "name": "Badminton Shoes",
+    "category": "Electronics",
+    "category_Id": 101,
+    "type": "borrowable",
+    "condition": "new",
+    "availability": true
+}
+
+
+### PUT - UPDATE FOOTBALL
+PUT http://127.0.0.1:5000/categories/101/items/1
+Content-Type: application/json
+
+{
+    "condition": "Excellent",
+    "availability":false
+}
+
+
+### DELETE - REMOVE FOOTBALL
+DELETE http://127.0.0.1:5000/categories/101/items/1
+
+
+### TEST - MISSING REQUIRED FIELD
+### 1.Invalid category_id
+### 2.Missing field
+### Invalid Datatype
+###Category Mismatched
+
+POST http://127.0.0.1:5000/items
+Content-Type: application/json
+
+{
+    "name": " shotput ball",
+    "category": "Sports",
+    "category_Id": 101,
+    "type":"borrowable",
+    "condition":"new"
+}
+
+### TEST - UNAUTHORIZED FIELDS
+POST http://127.0.0.1:5000/items
+Content-Type: application/json
+
+{
+    "name": "Football",
+    "category": "Sports",
+    "category_Id": 101,
+    "type": "borrowable",
+    "condition": "Good",
+    "availability": true,
+    "status": "approved"
+}
