@@ -20,17 +20,20 @@ GET http://127.0.0.1:5000/categories/401/items
 ### GET SINGLE ITEM
 GET http://127.0.0.1:5000/categories/101/items/1
 
+### GET - ML RECOMMENDATIONS
+GET http://127.0.0.1:5000/recommend/4
+
 
 ### POST - ADD NEW SPORTS ITEM
 POST http://127.0.0.1:5000/items
 Content-Type: application/json
 
 {
-    "name": "Badminton Shoes",
-    "category": "Electronics",
+    "name": "football pump",
+    "category": "Sports",
     "category_Id": 101,
     "type": "borrowable",
-    "condition": "new",
+    "condition": "Good",
     "availability": true
 }
 
@@ -40,13 +43,13 @@ PUT http://127.0.0.1:5000/categories/101/items/1
 Content-Type: application/json
 
 {
-    "condition": "Excellent",
+    "condition": "Good",
     "availability":false
 }
 
 
 ### DELETE - REMOVE FOOTBALL
-DELETE http://127.0.0.1:5000/categories/101/items/1
+DELETE http://127.0.0.1:5000/categories/101/items/16
 
 
 ### TEST - MISSING REQUIRED FIELD
@@ -78,4 +81,56 @@ Content-Type: application/json
     "condition": "Good",
     "availability": true,
     "status": "approved"
+}
+
+###GET request to Search Items by Name
+GET http://127.0.0.1:5000/items/search?name=Foot
+
+
+### TEST - CASE INSENSITIVE DUPLICATE
+POST http://127.0.0.1:5000/items
+Content-Type: application/json
+
+{
+    "name": "Football",
+    "category": "Sports",
+    "category_Id": 101,
+    "type": "borrowable",
+    "condition": "Good",
+    "availability": true
+}
+
+
+### PUT - INVALID Data types
+###PUT-Add Invalid Extra Fields
+
+PUT http://127.0.0.1:5000/categories/101/items/1
+Content-Type: application/json
+
+{
+    
+    "condition": 5557587
+}
+
+###Update Invalid Fields
+PUT http://127.0.0.1:5000/categories/101/items/1
+Content-Type: application/json
+
+{
+    "category_id":234
+}
+
+### PUT - EMPTY REQUEST
+PUT http://127.0.0.1:5000/categories/101/items/1
+Content-Type: application/json
+
+{}
+
+### Empty String Validation
+PUT http://127.0.0.1:5000/categories/101/items/1
+Content-Type: application/json
+
+{
+    //"name": "   "
+    "availability":
 }

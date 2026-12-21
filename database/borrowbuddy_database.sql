@@ -194,6 +194,27 @@ VALUES
 (1, 'Headache Medicines', 401, 'pharmacy_only', 'New', FALSE),
 (1, 'Vomiting Medicines', 401, 'pharmacy_only', 'New', FALSE);
 
+-- Add category-wise item ID
+ALTER TABLE Items
+ADD COLUMN category_item_id INT;
+
+-- Assign category-wise IDs
+UPDATE Items i
+JOIN (
+    SELECT item_id,
+           ROW_NUMBER() OVER (
+               PARTITION BY category_id
+               ORDER BY item_id
+           ) AS new_id
+    FROM Items
+) temp ON i.item_id = temp.item_id
+SET i.category_item_id = temp.new_id;
+
+-- Ensure category-wise IDs are unique
+ALTER TABLE Items
+ADD CONSTRAINT unique_category_item
+UNIQUE (category_id, category_item_id);
+
 -- to display
 SELECT *FROM Items WHERE category_id =401;
 
@@ -240,7 +261,7 @@ ADD COLUMN borrow_date DATE,
 ADD COLUMN return_date DATE,
 ADD COLUMN actual_return_date DATE;
 
- DESCRIBE users;
+DESCRIBE users;
  
 SELECT user_id, name, email, created_at
 FROM users;
