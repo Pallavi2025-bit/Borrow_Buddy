@@ -121,6 +121,28 @@ def get_item_by_id(category_id, item_id):
         "message": "Item not found"
     }), 404
 
+# GET - SEARCH ITEMS BY NAME
+@app.route("/items/search", methods=["GET"])
+def search_items():
+
+    search_name = request.args.get("name", "").strip().casefold()
+
+    if not search_name:
+        return jsonify({
+            "status": "error",
+            "message": "Search name is required"
+        }), 400
+
+    filtered_items = [
+        item for item in items
+        if search_name in item["name"].strip().casefold()
+    ]
+
+    return jsonify({
+        "status": "success",
+        "total_items": len(filtered_items),
+        "items": filtered_items
+    }), 200
 
 
 # POST - ADD NEW ITEM
@@ -129,10 +151,11 @@ def add_item():
 
     data = request.get_json()
 
-    if not data:
+    # EMPTY REQUEST VALIDATION
+    if not isinstance(data, dict) or not data:
         return jsonify({
             "status": "error",
-            "message": "Request body is required"
+            "message": "Request body must be a non-empty JSON object"
         }), 400
 
     # 1. REQUIRED FIELD VALIDATION
@@ -146,27 +169,25 @@ def add_item():
             }), 400
 
     # 2. EXTRA FIELD VALIDATION
-        allowed_fields = {
-            "name",
-            "category",
-            "category_Id",
-            "type",
-            "condition",
-            "availability"
-        }
-        
-        extra_fields = set(data.keys()) - allowed_fields
-        
-        if extra_fields:
-            return jsonify({
+    allowed_fields = {
+        "name",
+        "category",
+        "category_Id",
+        "type",
+        "condition",
+        "availability"
+    }
 
-                "status": "error",
-                "message": "Unexpected fields are not allowed",
-                "fields": list(extra_fields)
-                
-                }), 400
-        
-    # 2. DATA TYPE VALIDATION
+    extra_fields = set(data.keys()) - allowed_fields
+
+    if extra_fields:
+        return jsonify({
+            "status": "error",
+            "message": "Unexpected fields are not allowed",
+            "fields": list(extra_fields)
+        }), 400
+
+    # 3. DATA TYPE VALIDATION
     if not isinstance(data["name"], str):
         return jsonify({"status": "error", "message": "Name must be a string"}), 400
 
@@ -185,7 +206,7 @@ def add_item():
     if "availability" in data and type(data["availability"]) is not bool:
         return jsonify({"status": "error", "message": "Availability must be a boolean"}), 400
 
-    # 3. EMPTY VALUE VALIDATION
+    # 4. EMPTY VALUE VALIDATION
     if not data["name"].strip():
         return jsonify({"status": "error", "message": "Item name cannot be empty"}), 400
 
@@ -200,7 +221,7 @@ def add_item():
 
     category_id = data["category_Id"]
 
-    # 4. CATEGORY VALIDATION
+    # 5. CATEGORY VALIDATION
     category_mapping = {
         101: "Sports",
         201: "Electronics Gadgets",
@@ -220,7 +241,7 @@ def add_item():
             "message": "Category name does not match category ID"
         }), 400
 
-    # 5. TYPE VALIDATION
+    # 6. TYPE VALIDATION
     valid_types = ["borrowable", "consumable", "pharmacy_only"]
 
     if data["type"] not in valid_types:
@@ -229,7 +250,7 @@ def add_item():
             "message": "Invalid item type"
         }), 400
 
-    # 6. CONDITION VALIDATION
+    # 7. CONDITION VALIDATION
     valid_conditions = ["New", "Good", "Fair", "Poor"]
 
     if data["condition"] not in valid_conditions:
@@ -238,10 +259,29 @@ def add_item():
             "message": "Invalid item condition"
         }), 400
 
-    # 7. DUPLICATE ITEM VALIDATION
+    # 8. PHARMACY BUSINESS RULE VALIDATION
+    if data["type"] == "pharmacy_only":
+
+        if category_id != 401:
+            return jsonify({
+                "status": "error",
+                "message": "Pharmacy-only items are allowed only in Health & First Aid"
+            }), 400
+
+        if data.get("availability", True) is True:
+            return jsonify({
+                "status": "error",
+                "message": "Pharmacy-only items cannot be available for borrowing"
+            }), 400
+
+    # 9. DUPLICATE ITEM VALIDATION
+    new_item_name = data["name"].strip().casefold()
+
     for item in items:
+        existing_item_name = item["name"].strip().casefold()
+
         if (
-            item["name"].strip().lower() == data["name"].strip().lower()
+            existing_item_name == new_item_name
             and item["category_Id"] == category_id
         ):
             return jsonify({
@@ -249,7 +289,7 @@ def add_item():
                 "message": "Item already exists in this category"
             }), 409
 
-    # 8. CREATE NEW ITEM
+    # 10. CREATE NEW ITEM
     existing_ids = [
         item["id"] for item in items
         if item["category_Id"] == category_id
@@ -257,7 +297,7 @@ def add_item():
 
     new_item = {
         "id": max(existing_ids, default=0) + 1,
-        "name": data["name"],
+        "name": data["name"].strip(),
         "category": data["category"],
         "category_Id": category_id,
         "type": data["type"],
@@ -265,7 +305,7 @@ def add_item():
         "availability": data.get("availability", True)
     }
 
-    # 9. ADD ITEM
+    # 11. ADD ITEM
     items.append(new_item)
 
     return jsonify({
@@ -280,12 +320,14 @@ def update_item(category_id, item_id):
 
     data = request.get_json()
 
+    # EMPTY REQUEST VALIDATION
     if not data:
         return jsonify({
             "status": "error",
             "message": "Request body is required"
         }), 400
 
+    # EXTRA FIELD VALIDATION
     allowed_fields = ["name", "type", "condition", "availability"]
 
     for field in data:
@@ -295,6 +337,40 @@ def update_item(category_id, item_id):
                 "message": f"Cannot update field: {field}"
             }), 400
 
+    # DATA TYPE VALIDATION
+    if "name" in data and not isinstance(data["name"], str):
+        return jsonify({
+            "status": "error",
+            "message": "Name must be a string"
+        }), 400
+
+    if "type" in data and not isinstance(data["type"], str):
+        return jsonify({
+            "status": "error",
+            "message": "Type must be a string"
+        }), 400
+
+    if "condition" in data and not isinstance(data["condition"], str):
+        return jsonify({
+            "status": "error",
+            "message": "Condition must be a string"
+        }), 400
+
+    if "availability" in data and type(data["availability"]) is not bool:
+        return jsonify({
+            "status": "error",
+            "message": "Availability must be a boolean"
+        }), 400
+
+    # EMPTY STRING VALIDATION
+    for field in ["name", "type", "condition"]:
+        if field in data and not data[field].strip():
+            return jsonify({
+                "status": "error",
+                "message": f"{field} cannot be empty"
+            }), 400
+
+    # FIND AND UPDATE ITEM
     for item in items:
         if item["category_Id"] == category_id and item["id"] == item_id:
 
@@ -307,13 +383,13 @@ def update_item(category_id, item_id):
                 "item": item
             }), 200
 
+    # ITEM NOT FOUND
     return jsonify({
         "status": "error",
         "message": "Item not found"
     }), 404
 
-
-# DELETE - REMOVE ITEM
+ # DELETE - REMOVE ITEM
 @app.route("/categories/<int:category_id>/items/<int:item_id>", methods=["DELETE"])
 def delete_item(category_id, item_id):
 
