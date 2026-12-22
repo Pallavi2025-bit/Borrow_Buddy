@@ -9,7 +9,7 @@ GET http://127.0.0.1:5000/items
 GET http://127.0.0.1:5000/categories/101/items
 
 ### GET ELECTRONICS ITEMS
-GET http://127.0.0.1:5000/categories/201/items
+GET http://127.0.0.1:5000/categories/201/items/11
 
 ### GET EGD INSTRUMENTS
 GET http://127.0.0.1:5000/categories/301/items
@@ -21,17 +21,18 @@ GET http://127.0.0.1:5000/categories/401/items
 GET http://127.0.0.1:5000/categories/101/items/1
 
 ### GET - ML RECOMMENDATIONS
-GET http://127.0.0.1:5000/recommend/4
+GET http://127.0.0.1:5000/recommend/2
 
 
 ### POST - ADD NEW SPORTS ITEM
 POST http://127.0.0.1:5000/items
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo0LCJleHAiOjE3OTc5NTkwMTN9.bg1WIZu_9dHKibIbSGsJpx6NxnDzhvaGXno_bZ9WLlY
 
 {
-    "name": "football pump",
-    "category": "Sports",
-    "category_Id": 101,
+    "name": "Test keyboard",
+    "category": "Electronics Gadgets",
+    "category_Id": 201,
     "type": "borrowable",
     "condition": "Good",
     "availability": true
@@ -39,19 +40,19 @@ Content-Type: application/json
 
 
 ### PUT - UPDATE FOOTBALL
-PUT http://127.0.0.1:5000/categories/101/items/1
+PUT http://127.0.0.1:5000/categories/201/items/11
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo0LCJleHAiOjE3OTc5NTkwMTN9.bg1WIZu_9dHKibIbSGsJpx6NxnDzhvaGXno_bZ9WLlY
 
 {
     "condition": "Good",
-    "availability":false
+    "availability": true
 }
 
 
 ### DELETE - REMOVE FOOTBALL
-DELETE http://127.0.0.1:5000/categories/101/items/16
-
-
+DELETE http://127.0.0.1:5000/categories/101/items/17
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo0LCJleHAiOjE3OTc5NTM1MTR9.935bw4Gk7f2V1cr8EB--AtREKHS8XLU4CmW3Mui8jQk
 ### TEST - MISSING REQUIRED FIELD
 ### 1.Invalid category_id
 ### 2.Missing field
@@ -134,3 +135,58 @@ Content-Type: application/json
     //"name": "   "
     "availability":
 }
+
+### REGISTER USER
+POST http://127.0.0.1:5000/register
+Content-Type: application/json
+
+{
+    "name": "Test User",
+    "email": "testuser123@gmail.com",
+    "password": "TestPass123"
+}
+
+### LOGIN USER
+POST http://127.0.0.1:5000/login
+Content-Type: application/json
+
+{
+    "email": "testuser123@gmail.com",
+    "password": "TestPass123"
+}
+
+### TEST PROTECTED API
+GET http://127.0.0.1:5000/protected
+
+
+### TEST WITH TOKEN
+GET http://127.0.0.1:5000/protected
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo0LCJleHAiOjE3OTc5NTM1MTR9.935bw4Gk7f2V1cr8EB--AtREKHS8XLU4CmW3Mui8jQk
+
+### REGISTER SECOND USER
+POST http://127.0.0.1:5000/register
+Content-Type: application/json
+
+{
+    "name": "Second User",
+    "email": "seconduser123@gmail.com",
+    "password": "SecondPass123"
+}
+
+### TEST - UNAUTHORIZED UPDATE
+PUT http://127.0.0.1:5000/categories/101/items/17
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo0LCJleHAiOjE3OTc5NTU5NjN9.hE5UYMoG8pIxbOZM47LDRvy1fkOo9AjQGmDIjNuRUAA
+
+{
+    "condition": "Excellent",
+    "availability": true
+}
+
+### TEST WITH SECOND USER TOKEN
+GET http://127.0.0.1:5000/protected
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo0LCJleHAiOjE3OTc5NTY0Nzh9.1ekYE7zYTXBhVYZfET_UBMcJMLFxG3CnCAqCUa5sr2I
+
+### TEST UNAUTHORIZED DELETE
+DELETE http://127.0.0.1:5000/categories/101/items/17
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo0LCJleHAiOjE3OTc5NTU5NjN9.hE5UYMoG8pIxbOZM47LDRvy1fkOo9AjQGmDIjNuRUAA
