@@ -3,10 +3,13 @@ from db import get_db_connection
 from ML_api import ml_bp
 from borrow_request import borrow_request_bp
 
+from auth import auth_bp, token_required
+
 app = Flask(__name__)
 
 # Registered ML blueprint
 app.register_blueprint(ml_bp)
+app.register_blueprint(auth_bp)
 
 #Register Borrow Request Blueprint
 app.register_blueprint(borrow_request_bp)
@@ -279,8 +282,8 @@ def search_items():
 
 # POST - ADD NEW ITEM
 @app.route("/items", methods=["POST"])
+@token_required
 def add_item():
-
     data = request.get_json()
 
     # EMPTY REQUEST VALIDATION
@@ -444,6 +447,7 @@ def add_item():
 
         # 11. INSERT NEW ITEM INTO DATABASE
         availability = data.get("availability", True)
+        user_id = request.user_id  # Get the user ID from the token
 
         cursor.execute("""
             INSERT INTO Items
@@ -451,7 +455,7 @@ def add_item():
              item_condition, availability, category_item_id)
             VALUES (%s, %s, %s, %s, %s, %s, %s)
         """, (
-            1,
+            user_id,
             new_item_name,
             category_id,
             data["type"],
@@ -494,6 +498,7 @@ def add_item():
 
 # PUT - UPDATE ITEM
 @app.route("/categories/<int:category_id>/items/<int:item_id>", methods=["PUT"])
+@token_required
 def update_item(category_id, item_id):
 
     data = request.get_json()
@@ -569,7 +574,8 @@ def update_item(category_id, item_id):
             ON i.category_id = c.category_id
             WHERE i.category_id = %s
             AND i.category_item_id = %s
-        """, (category_id, item_id))
+            AND i.user_id = %s
+        """, (category_id, item_id, request.user_id))
 
         item = cursor.fetchone()
 
@@ -597,14 +603,15 @@ def update_item(category_id, item_id):
             update_fields.append(f"{field_mapping[field]} = %s")
             values.append(value.strip() if field == "name" else value)
 
-        values.extend([category_id, item_id])
+        values.extend([category_id, item_id,request.user_id])  # Add category_id, item_id, and user_id to the values list
 
         query = f"""
-            UPDATE Items
+           UPDATE Items
             SET {', '.join(update_fields)}
             WHERE category_id = %s
             AND category_item_id = %s
-        """
+            AND user_id = %s
+         """
 
         cursor.execute(query, tuple(values))
         connection.commit()
@@ -650,6 +657,7 @@ def update_item(category_id, item_id):
 
  # DELETE - REMOVE ITEM
 @app.route("/categories/<int:category_id>/items/<int:item_id>", methods=["DELETE"])
+@token_required
 def delete_item(category_id, item_id):
 
     # DELETE ITEM FROM DATABASE
@@ -661,8 +669,9 @@ def delete_item(category_id, item_id):
             DELETE FROM Items
             WHERE category_id = %s
             AND category_item_id = %s
-        """, (category_id, item_id))
-
+            AND user_id = %s
+        """, (category_id, item_id, request.user_id))
+        
         if cursor.rowcount == 0:
             cursor.close()
             connection.close()
@@ -692,6 +701,14 @@ def delete_item(category_id, item_id):
             "message": str(e)
         }), 500
 
+
+@app.route("/protected", methods=["GET"])
+@token_required
+def protected():
+    return jsonify({
+        "message": "Token verified successfully",
+        "user_id": request.user_id
+    }), 200
 
 if __name__ == "__main__":
     app.run(debug=True)
