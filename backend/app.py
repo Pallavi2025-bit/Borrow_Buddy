@@ -1,9 +1,15 @@
 from flask import Flask, request, jsonify
 from db import get_db_connection
 from ML_api import ml_bp
+from borrow_request import borrow_request_bp
 
 app = Flask(__name__)
+
+# Registered ML blueprint
 app.register_blueprint(ml_bp)
+
+#Register Borrow Request Blueprint
+app.register_blueprint(borrow_request_bp)
 
 # Combined BorrowBuddy inventory
 items = [
