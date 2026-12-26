@@ -1,0 +1,52 @@
+@borrower_token= 
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo0LCJleHAiOjE3OTgxMTE3Njl9.GCgdgc5QJc07yQuOQe0jl0HXb5pd4cFbXPFH0jvBMXk
+@owner_token=
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo2LCJleHAiOjE3OTgxMjE0MjF9.OlEL25lfWAUTGfxc0OgJOPjQEkYPyaw0SUOvnnQSKmI
+
+
+
+
+### 1. Get Available Items (Public API)
+GET http://127.0.0.1:5000/items/available
+
+
+### 2. Send Borrow Request (Borrower Token Required)
+POST http://127.0.0.1:5000/borrow-requests
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo0LCJleHAiOjE3OTgxMjA5NzR9.90cbmC3-ParmeoohKhYmOct72fmRDhEbzRIR5QQ0cw4
+Content-Type: application/json
+
+{
+    "item_id": 54
+}
+
+
+### 3. Get Received Borrow Requests (Owner Token Required)
+GET http://127.0.0.1:5000/borrow-requests/received
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo2LCJleHAiOjE3OTgxMjE0MjF9.OlEL25lfWAUTGfxc0OgJOPjQEkYPyaw0SUOvnnQSKmI
+
+### 4. Accept Borrow Request (Owner Token Required)
+PUT http://127.0.0.1:5000/borrow-requests/2/accept
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo2LCJleHAiOjE3OTgxMjE0MjF9.OlEL25lfWAUTGfxc0OgJOPjQEkYPyaw0SUOvnnQSKmI
+Content-Type: application/json
+
+{}
+
+
+### 5. Reject Borrow Request (Owner Token Required)
+PUT http://127.0.0.1:5000/borrow-requests/1/reject
+Authorization: Bearer {{owner_token}}
+Content-Type: application/json
+
+{}
+
+
+### 6. Get Sent Borrow Requests (Borrower Token Required)
+GET http://127.0.0.1:5000/borrow-requests/sent
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo0LCJleHAiOjE3OTgxMTE3Njl9.GCgdgc5QJc07yQuOQe0jl0HXb5pd4cFbXPFH0jvBMXk
+
+### Borrower sends return request
+POST http://127.0.0.1:5000/borrow-requests/2/return
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo0LCJleHAiOjE3OTgxMjMxMTB9.1yhhpF5SIgK8PLExBYVJVVA62-hsX7IjxjySEfcSpVA
+Content-Type: application/json
+
+{}

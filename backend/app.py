@@ -1,10 +1,10 @@
 from flask import Flask, request, jsonify
 from db import get_db_connection
-from ML_api import ml_bp
-from borrow_request import borrow_request_bp
 
-from auth import auth_bp, token_required
-
+# Import blueprints from routes folder
+from routes.ML_api import ml_bp
+from routes.borrow_request import borrow_request_bp
+from routes.auth import auth_bp, token_required
 app = Flask(__name__)
 
 # Registered ML blueprint

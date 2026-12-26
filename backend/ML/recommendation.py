@@ -1,4 +1,4 @@
-from fetch_items import fetch_items
+from scripts.fetch_items import fetch_items
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.metrics.pairwise import cosine_similarity
 

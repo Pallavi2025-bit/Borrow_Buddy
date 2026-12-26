@@ -1,0 +1,232 @@
+
+### HOME API
+GET http://127.0.0.1:5000/
+
+### GET ALL ITEMS
+GET http://127.0.0.1:5000/items
+
+### GET SPORTS ITEMS
+GET http://127.0.0.1:5000/categories/101/items
+
+### GET ELECTRONICS ITEMS
+GET http://127.0.0.1:5000/categories/201/items/11
+
+### GET EGD INSTRUMENTS
+GET http://127.0.0.1:5000/categories/301/items
+
+### GET MEDICINE & FIRST AID
+GET http://127.0.0.1:5000/categories/401/items
+
+### GET SINGLE ITEM
+GET http://127.0.0.1:5000/categories/101/items/1
+
+### GET - ML RECOMMENDATIONS
+GET http://127.0.0.1:5000/recommend/2
+
+
+### POST - ADD NEW SPORTS ITEM
+POST http://127.0.0.1:5000/items
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo0LCJleHAiOjE3OTc5NTkwMTN9.bg1WIZu_9dHKibIbSGsJpx6NxnDzhvaGXno_bZ9WLlY
+
+{
+    "name": "Test keyboard",
+    "category": "Electronics Gadgets",
+    "category_Id": 201,
+    "type": "borrowable",
+    "condition": "Good",
+    "availability": true
+}
+
+
+### PUT - UPDATE FOOTBALL
+PUT http://127.0.0.1:5000/categories/201/items/11
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo0LCJleHAiOjE3OTc5NTkwMTN9.bg1WIZu_9dHKibIbSGsJpx6NxnDzhvaGXno_bZ9WLlY
+
+{
+    "condition": "Good",
+    "availability": true
+}
+
+
+### DELETE - REMOVE FOOTBALL
+DELETE http://127.0.0.1:5000/categories/101/items/17
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo0LCJleHAiOjE3OTc5NTM1MTR9.935bw4Gk7f2V1cr8EB--AtREKHS8XLU4CmW3Mui8jQk
+### TEST - MISSING REQUIRED FIELD
+### 1.Invalid category_id
+### 2.Missing field
+### Invalid Datatype
+###Category Mismatched
+
+POST http://127.0.0.1:5000/items
+Content-Type: application/json
+
+{
+    "name": " shotput ball",
+    "category": "Sports",
+    "category_Id": 101,
+    "type":"borrowable",
+    "condition":"new"
+}
+
+### TEST - UNAUTHORIZED FIELDS
+POST http://127.0.0.1:5000/items
+Content-Type: application/json
+
+{
+    "name": "Football",
+    "category": "Sports",
+    "category_Id": 101,
+    "type": "borrowable",
+    "condition": "Good",
+    "availability": true,
+    "status": "approved"
+}
+
+###GET request to Search Items by Name
+GET http://127.0.0.1:5000/items/search?name=Foot
+
+
+### TEST - CASE INSENSITIVE DUPLICATE
+POST http://127.0.0.1:5000/items
+Content-Type: application/json
+
+{
+    "name": "Football",
+    "category": "Sports",
+    "category_Id": 101,
+    "type": "borrowable",
+    "condition": "Good",
+    "availability": true
+}
+
+
+### PUT - INVALID Data types
+###PUT-Add Invalid Extra Fields
+
+PUT http://127.0.0.1:5000/categories/101/items/1
+Content-Type: application/json
+
+{
+    
+    "condition": 5557587
+}
+
+###Update Invalid Fields
+PUT http://127.0.0.1:5000/categories/101/items/1
+Content-Type: application/json
+
+{
+    "category_id":234
+}
+
+### PUT - EMPTY REQUEST
+PUT http://127.0.0.1:5000/categories/101/items/1
+Content-Type: application/json
+
+{}
+
+### Empty String Validation
+PUT http://127.0.0.1:5000/categories/101/items/1
+Content-Type: application/json
+
+{
+    //"name": "   "
+    "availability":
+}
+
+### REGISTER USER
+POST http://127.0.0.1:5000/register
+Content-Type: application/json
+
+{
+    "name": "Borrowbuddy_owner",
+    "email": "borrow123@gmail.com",
+    "password": "ownerPass123"
+}
+
+### LOGIN USER
+POST http://127.0.0.1:5000/login
+Content-Type: application/json
+
+{
+    "email": "borrow123@gmail.com",
+    "password": "ownerPass123"
+}
+
+### TEST PROTECTED API
+GET http://127.0.0.1:5000/protected
+
+
+### TEST WITH TOKEN
+GET http://127.0.0.1:5000/protected
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo0LCJleHAiOjE3OTc5NTM1MTR9.935bw4Gk7f2V1cr8EB--AtREKHS8XLU4CmW3Mui8jQk
+
+### REGISTER SECOND USER
+POST http://127.0.0.1:5000/register
+Content-Type: application/json
+
+{
+    "name": "Second User",
+    "email": "seconduser123@gmail.com",
+    "password": "SecondPass123"
+}
+
+### TEST - UNAUTHORIZED UPDATE
+PUT http://127.0.0.1:5000/categories/101/items/17
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo0LCJleHAiOjE3OTc5NTU5NjN9.hE5UYMoG8pIxbOZM47LDRvy1fkOo9AjQGmDIjNuRUAA
+
+{
+    "condition": "Excellent",
+    "availability": true
+}
+
+### TEST WITH SECOND USER TOKEN
+GET http://127.0.0.1:5000/protected
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo0LCJleHAiOjE3OTc5NTY0Nzh9.1ekYE7zYTXBhVYZfET_UBMcJMLFxG3CnCAqCUa5sr2I
+
+### TEST UNAUTHORIZED DELETE
+DELETE http://127.0.0.1:5000/categories/101/items/17
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo0LCJleHAiOjE3OTc5NTU5NjN9.hE5UYMoG8pIxbOZM47LDRvy1fkOo9AjQGmDIjNuRUAA
+
+
+### Add item as Owner
+POST http://127.0.0.1:5000/items
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo2LCJleHAiOjE3OTgxMTMzNTF9.Qdl_TrdvP_2wIGXc9qu--WvXLnepxel94NhhaG5bwmw
+Content-Type: application/json
+
+{
+    "name": "Owner Test Football 2026",
+    "category": "Sports",
+    "category_Id": 101,
+    "type": "borrowable",
+    "condition": "Good",
+    "availability": true
+}
+
+### Borrower Login
+POST http://127.0.0.1:5000/login
+Content-Type: application/json
+
+{
+    "email": "testuser123@gmail.com",
+    "password": "TestPass123"
+}
+
+### Owner Login
+POST http://127.0.0.1:5000/login
+Content-Type: application/json
+
+{
+    "email": "borrow123@gmail.com",
+    "password": "ownerPass123"
+}
+
+### Owner confirms item return
+PUT http://127.0.0.1:5000/borrow-requests/2/confirm-return
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjo2LCJleHAiOjE3OTgxMjMyMTV9.SLz9KrZ98yrA7PskBEwlPeozLbKlZjLrYBvWY2447eA
+Content-Type: application/json
+
+{}

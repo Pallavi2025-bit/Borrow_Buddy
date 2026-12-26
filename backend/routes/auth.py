@@ -1,4 +1,4 @@
-from flask import Blueprint, app, request, jsonify
+from flask import Blueprint,request, jsonify
 from db import get_db_connection
 from werkzeug.security import generate_password_hash, check_password_hash
 
